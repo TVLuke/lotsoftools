@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.14] - 2026-12-12
+
+- Fixed Time Converter date parsing: dot-separated dates are now always read as European DD.MM.YYYY and slash-separated dates as US MM/DD/YYYY (previously 10.01.2026 was misread as October 1 instead of January 10)
+- Fixed Timezone Calculator date parsing with the same separator-based disambiguation
+- Fixed Resistor Calculator: 3-band resistors now correctly default to ±20% tolerance per IEC 60062 (was incorrectly ±5%)
+- Updated GitHub Actions workflows to Node.js 22 (Node.js 20 deprecated)
+
 ## [1.1.13] - 2026-08-05
 
 - New tool: WebP Converter for client-side image conversion with quality slider and optional max width

@@ -237,14 +237,10 @@ const TimeConverter = (function() {
             }
         }
 
-        // Try native Date parsing (handles ISO 8601, RFC 2822, etc.)
-        var parsed = new Date(input);
-        if (!isNaN(parsed.getTime())) {
-            return parsed;
-        }
-
-        // Try DD.MM.YYYY or DD/MM/YYYY (European format) with optional time
-        var euFormat = input.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?)?/i);
+        // Dot-separated dates are always European DD.MM.YYYY — parse them
+        // before native Date parsing, because V8 would misread them as
+        // US-style month-first.
+        var euFormat = input.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?)?/i);
         if (euFormat) {
             var d = parseInt(euFormat[1], 10);
             var m = parseInt(euFormat[2], 10);
@@ -253,17 +249,18 @@ const TimeConverter = (function() {
             var min = parseInt(euFormat[5] || 0, 10);
             var s = parseInt(euFormat[6] || 0, 10);
             var ampm = euFormat[7];
-            
+
             if (ampm && ampm.toLowerCase() === 'pm' && h < 12) h += 12;
             if (ampm && ampm.toLowerCase() === 'am' && h === 12) h = 0;
-            
+
             // Validate day/month ranges
             if (d >= 1 && d <= 31 && m >= 1 && m <= 12) {
                 return new Date(y, m - 1, d, h, min, s);
             }
+            return null;
         }
-        
-        // Try MM/DD/YYYY or MM/DD/YYYY @ HH:MM format (US format)
+
+        // Slash-separated dates are always US MM/DD/YYYY
         var usFormat = input.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s*@?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?)?/i);
         if (usFormat) {
             var m = parseInt(usFormat[1], 10);
@@ -273,11 +270,21 @@ const TimeConverter = (function() {
             var min = parseInt(usFormat[5] || 0, 10);
             var s = parseInt(usFormat[6] || 0, 10);
             var ampm = usFormat[7];
-            
+
             if (ampm && ampm.toLowerCase() === 'pm' && h < 12) h += 12;
             if (ampm && ampm.toLowerCase() === 'am' && h === 12) h = 0;
-            
-            return new Date(y, m - 1, d, h, min, s);
+
+            // Validate month/day ranges
+            if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+                return new Date(y, m - 1, d, h, min, s);
+            }
+            return null;
+        }
+
+        // Try native Date parsing (handles ISO 8601, RFC 2822, etc.)
+        var parsed = new Date(input);
+        if (!isNaN(parsed.getTime())) {
+            return parsed;
         }
 
         return null;
