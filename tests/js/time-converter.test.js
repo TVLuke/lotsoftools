@@ -103,6 +103,65 @@ test('parse returns null for invalid input', function() {
     assertNull(TimeConverter.parse(null));
 });
 
+// Separator-based format disambiguation:
+// "." separator is always European DD.MM.YYYY, "/" is always US MM/DD/YYYY
+console.log('\n--- Separator-based format disambiguation ---');
+
+test('parse 10.01.2026 as European DD.MM.YYYY = January 10', function() {
+    const date = TimeConverter.parse('10.01.2026');
+    assertNotNull(date);
+    assertEqual(date.getFullYear(), 2026);
+    assertEqual(date.getMonth(), 0, 'Month should be January');
+    assertEqual(date.getDate(), 10, 'Day should be 10');
+});
+
+test('parse 01.10.2026 as European DD.MM.YYYY = October 1', function() {
+    const date = TimeConverter.parse('01.10.2026');
+    assertNotNull(date);
+    assertEqual(date.getFullYear(), 2026);
+    assertEqual(date.getMonth(), 9, 'Month should be October');
+    assertEqual(date.getDate(), 1, 'Day should be 1');
+});
+
+test('parse 10/01/2026 as US MM/DD/YYYY = October 1', function() {
+    const date = TimeConverter.parse('10/01/2026');
+    assertNotNull(date);
+    assertEqual(date.getFullYear(), 2026);
+    assertEqual(date.getMonth(), 9, 'Month should be October');
+    assertEqual(date.getDate(), 1, 'Day should be 1');
+});
+
+test('parse 01/10/2026 as US MM/DD/YYYY = January 10', function() {
+    const date = TimeConverter.parse('01/10/2026');
+    assertNotNull(date);
+    assertEqual(date.getFullYear(), 2026);
+    assertEqual(date.getMonth(), 0, 'Month should be January');
+    assertEqual(date.getDate(), 10, 'Day should be 10');
+});
+
+test('parse 10.01.2026 with time as European', function() {
+    const date = TimeConverter.parse('10.01.2026 14:30');
+    assertNotNull(date);
+    assertEqual(date.getMonth(), 0, 'Month should be January');
+    assertEqual(date.getDate(), 10);
+    assertEqual(date.getHours(), 14);
+    assertEqual(date.getMinutes(), 30);
+});
+
+test('parse 15.06.2026 (day > 12) as European DD.MM.YYYY', function() {
+    const date = TimeConverter.parse('15.06.2026');
+    assertNotNull(date);
+    assertEqual(date.getMonth(), 5, 'Month should be June');
+    assertEqual(date.getDate(), 15);
+});
+
+test('parse 12/25/2026 (day > 12) as US MM/DD/YYYY', function() {
+    const date = TimeConverter.parse('12/25/2026');
+    assertNotNull(date);
+    assertEqual(date.getMonth(), 11, 'Month should be December');
+    assertEqual(date.getDate(), 25);
+});
+
 // Format validation tests
 console.log('\n--- Format Validation ---');
 

@@ -19,7 +19,7 @@ const ResistorCalculator = (function() {
         white:  { digit: 9, multiplier: 1000000000 },
         gold:   { multiplier: 0.1, tolerance: 5 },
         silver: { multiplier: 0.01, tolerance: 10 },
-        none:   { tolerance: 5 }
+        none:   { tolerance: 20 }
     };
 
     /**
